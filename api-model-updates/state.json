@@ -1,0 +1,70 @@
+{
+  "last_run": "2026-12-04",
+  "coverage_window": { "from": "2026-11-06", "to": "2026-12-04" },
+  "coverage_notes": "Official OpenAI and Google domains (and their blogs) were blocked by the network allowlist; their items came from search snippets plus GitHub releases. Re-verify flagged items when access is available.",
+  "latest_versions": {
+    "anthropic": {
+      "newest_model": "claude-fable-5-2 (2026-11-09)",
+      "python_sdk_anthropic": "2.17.0",
+      "ts_sdk_anthropic": "1.17.0",
+      "claude_agent_sdk_npm": "0.3.336",
+      "claude_agent_sdk_python": "0.2.189",
+      "claude_code_latest": "2.1.336",
+      "claude_code_stable": "2.1.332"
+    },
+    "openai": {
+      "newest_models": "gpt-6.2-astra, gpt-6.2-sol (~2026-11-17), gpt-live-1.1 (2026-11-19)",
+      "openai_python": "3.63.0",
+      "openai_node": "7.69.0",
+      "openai_agents_python_stable": "0.26.2",
+      "openai_agents_python_prerelease": "1.0.0-alpha.4",
+      "openai_agents_js": "0.23.1",
+      "codex_cli_stable": "0.174.0"
+    },
+    "google": {
+      "newest_models": "gemini-4-carbon (11-10), gemini-decision-1 (11-11), gemini-4-hydrogen (11-12), gemini-4-neon (11-18)",
+      "google_genai_python": "3.7.0",
+      "google_genai_js": "3.7.0",
+      "adk_python": "2.16.0",
+      "gemini_cli": "0.72.0",
+      "antigravity_app": "2.37.0",
+      "antigravity_cli": "1.5.16"
+    }
+  },
+  "open_deadlines": [
+    { "date": "2026-12-11", "vendor": "openai", "item": "gpt-5, gpt-5-mini, gpt-5-nano, gpt-5-pro, o3, o3-pro shutdown", "verified": "official-search" },
+    { "date": "2026-12-15", "vendor": "openai", "item": "End of new self-serve fine-tuning job creation (moved from 2027-01-06)", "verified": "official-search" },
+    { "date": "2026-12-23", "vendor": "openai", "item": "GPT-5.6 Sol/Terra retired in ChatGPT Work and Codex (threads auto-switch)", "verified": "official-search" },
+    { "date": "2027-01-11", "vendor": "openai", "item": "GPT-5.2/5.4/5.4 mini EU residency fast/priority shutdown", "verified": "official-search" },
+    { "date": "2027-01-22", "vendor": "anthropic", "item": "claude-opus-4-5 retirement", "verified": "official" },
+    { "date": "2027-01-28", "vendor": "google", "item": "gemini-3.7-flash shutdown on Agent Platform", "verified": "official-search" },
+    { "date": "2027-02-10", "vendor": "openai", "item": "Older gpt-image-2 models shutdown", "verified": "official-search" },
+    { "date": "2027-02-26", "vendor": "openai", "item": "whisper-1 and gpt-4o transcribe shutdown", "verified": "official-search" },
+    { "date": "2027-02-28", "vendor": "openai", "item": "Ultrafast promo (3x) ends; 6x from 2027-03-01", "verified": "official-search" },
+    { "date": "2027-03-15", "vendor": "google", "item": "gemini-2.5-flash-image shutdown", "verified": "official-search" },
+    { "date": "2027-04-01", "vendor": "openai", "item": "gpt-5.1 and others shutdown", "verified": "official-search" },
+    { "date": "2027-05-07", "vendor": "google", "item": "gemini-3.1-flash-lite shutdown", "verified": "official-search" },
+    { "date": "TBA", "vendor": "anthropic", "item": "claude-mythos-preview retirement (deprecated 2026-06-09)", "verified": "official" }
+  ],
+  "open_questions": [
+    "GPT-6.2 launch date (Nov 17 vs 18), dated snapshot IDs, and the official gpt-5 replacement",
+    "Gemini 2.5 Pro/Flash auto-routing from 2026-12-01 (Firebase) vs the deprecations page that says they are still served",
+    "Gemini 4 Carbon/Neon GA vs preview and their official context/output limits",
+    "Antigravity v2.34-2.36 contents, whether v2.38.0 exists, the Nov 30 model lineup removal",
+    "Genie 4 model ID/pricing",
+    "Anthropic deprecations table shows claude-haiku-4-5 with a past 'not sooner than 2026-10-15' date",
+    "thinking_level MINIMAL returns 400 on Gemini 3.7/3.8 Flash (unverified)"
+  ],
+  "seen_urls": [
+    "https://www.anthropic.com/research/components-of-agent-memory",
+    "https://www.anthropic.com/research/building-strong-safety-evaluations",
+    "https://www.anthropic.com/research/migrating-api-to-rust",
+    "https://www.anthropic.com/research/teaching-ai-to-build-scientific-models",
+    "https://www.anthropic.com/research/claude-electronics-design",
+    "https://www.anthropic.com/research/coordinated-vulnerability-disclosure-timelines",
+    "https://www.anthropic.com/research/claude-black-hole-physics",
+    "https://www.anthropic.com/research/working-with-ai",
+    "https://www.anthropic.com/research/wellbeing-ai-use",
+    "https://www.anthropic.com/research/2026-midterms"
+  ]
+}
