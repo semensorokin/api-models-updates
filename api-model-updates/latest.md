@@ -1,36 +1,44 @@
-# AI Engineering Update: 2026-12-04
+# AI Engineering Update: 2026-12-08
 
-**Baseline run.** This is the first report, so it covers the four weeks from 2026-11-06 to 2026-12-04.
+**This report covers 2026-12-04 to 2026-12-08** (four days since the last report on 2026-12-04). It includes only what is new since then.
 
-> **Coverage caveat.** This session's network allowlist blocks the official OpenAI hosts (platform.openai.com, developers.openai.com, openai.com, help.openai.com). It also blocks the official Google hosts (ai.google.dev, cloud.google.com/docs.cloud.google.com, antigravity.google, blog.google, developers.googleblog.com, deepmind.google). GitHub release pages and all Anthropic sources loaded normally.
+> **Coverage caveat (same as last run).** The network allowlist still blocks the official OpenAI and Google hosts: platform.openai.com, developers.openai.com, openai.com, ai.google.dev, cloud.google.com, antigravity.google, blog.google, developers.googleblog.com and deepmind.google.
 >
-> Labels used in this report:
-> - **[official-search]**: text from an official domain, seen only through a search-engine snippet. The page itself was not loaded, so confirm numbers on the live page.
+> Labels:
+> - **[official-search]**: text from an official page, seen only in a search snippet.
 > - **[unverified]**: from a secondary source.
-> - Items with neither label were fetched directly from an official page or an official GitHub repository.
->
-> To get full coverage, add those domains to the environment's network policy.
+> - No label: fetched directly from an official page or an official GitHub, npm or PyPI listing. This covers all Anthropic sources and all SDK and CLI releases.
 
 ---
 
-## a. TL;DR: the five most important changes
+## a. TL;DR
 
-1. **OpenAI shuts down `gpt-5`, `gpt-5-mini`, `gpt-5-nano`, `gpt-5-pro`, `o3` and `o3-pro` on 2026-12-11, one week from today** [official-search]. Other OpenAI features shut down on 2026-11-30: `/v1/prompts` (prompt objects), the Evals API and dashboard, and Agent Builder. Self-serve fine-tuning job creation ends on **2026-12-15**; the cutoff was moved up from 2027-01-06.
-2. **Anthropic released Claude Fable 5.2 (`claude-fable-5-2`) on 2026-11-09.**
-   - Price is $8 input / $40 output per million tokens, down from $10 / $50 for Fable 5.1. Context window is 1M tokens and maximum output is 128K.
-   - It has breaking changes: forced `tool_choice` returns a 400 error, sampling parameters (`temperature`, `top_p`, `top_k`) must be removed, and the computer-use tool must be updated.
-   - **Claude Sonnet 4.5 was retired on 2026-11-30** and now returns 404. **Claude Opus 4.5 retires on 2027-01-22.**
-3. **OpenAI released `gpt-6.2-astra` ($8 / $40) and `gpt-6.2-sol` ($2 / $10) on about 2026-11-17** [official-search].
-   - Both have a 1.05M-token context window.
-   - The Responses API now places the top-level `instructions` after `input`, which can silently hurt your prompt-cache hit rate.
-   - New background completion windows (beta) cost 30–40% less than standard pricing.
-4. **Google released Gemini 4 Carbon, Hydrogen and Neon and a new Decisions API between 2026-11-10 and 2026-11-18** [official-search].
-   - `google-genai` v3.0.0 (Python and JS) has breaking changes: the default API version is now `v1` instead of `v1beta`, the default Python HTTP client is now httpx2, and the JS SDK needs Node 22 or later.
-   - Gemini 4 Carbon's introductory price ended on 2026-11-30. It doubled to $4 / $20 per million tokens.
-5. **New versions of all three coding agents.**
-   - Claude Code 2.1.336 (stable channel 2.1.332) adds Code Mode, MCP skills, and changes the default for sandboxed Bash permissions.
-   - Codex CLI 0.174.0 adds GPT-6.2 Sol as the default model, Cloud tasks from the CLI, and hooks that can block a tool.
-   - Antigravity 2.37.0 makes Gemini 4 Neon the default model and adds `/swarm` and Dynamic Workflows.
+1. **OpenAI shuts down `gpt-5`, `gpt-5-mini`, `gpt-5-nano`, `gpt-5-pro`, `o3` and `o3-pro` on Dec 11, three days from now. The replacements are now confirmed** [official-search].
+   - `gpt-5` and the pro models → `gpt-6.2-sol`
+   - `gpt-5-mini` → `gpt-6.1-terra`
+   - `gpt-5-nano` → `gpt-6-luna`
+   - There is no automatic fallback, and fine-tunes built on these base models stop working the same day.
+   - Separately, the **Dec 15** cutoff for new self-serve fine-tuning jobs is confirmed.
+2. **Google: two new routing changes, one new deadline and new caching rules** [official-search].
+   - **New deadline:** `gemini-4-argon` requests will **route to `gemini-4-carbon` starting Dec 15**.
+   - **Confirmed:** `gemini-2.5-pro` is now served by `gemini-3.8-flash`, and `gemini-2.5-flash` by `gemini-3.5-flash-lite`. This has been the case on the Gemini Developer API since Dec 1, billed at the replacement model's price.
+   - New Live models: `gemini-4-live` and `gemini-4-live-translate` (Dec 2).
+   - **Caching:** Gemini 4 models support implicit caching only, not explicit caching. Evicted implicit-cache prefixes are now kept on SSD for up to 12 hours at no storage fee.
+3. **Claude Code changes how headless and SDK runs fail.**
+   - **2.1.337 (latest):** `claude -p` and SDK runs now **exit with code 1** (`is_error: true`) when auto mode couldn't check an action.
+   - **2.1.339 (`next` channel):**
+     - Binaries are now compiled ahead of time and need a stack limit of at least 540 KB.
+     - The self-hosted runner has breaking config changes.
+     - Fixes a bug where the first message after a pause or resume could be sent, and billed, twice.
+     - Warns that the client-side safety check in auto mode is ending. Hooks that edit tool input will be affected.
+4. **SDK error handling and types change at Anthropic and OpenAI.**
+   - **Anthropic** `anthropic` 2.18.0 and `@anthropic-ai/sdk` 1.18.0:
+     - A dropped connection now raises `APIConnectionError` everywhere.
+     - Three fields are removed from beta user profiles.
+   - **OpenAI** `openai-python` 3.64.0 and `openai-node` 7.70.0: a breaking type change. Reading `provider.region` on external storage now fails when the provider is a custom endpoint.
+5. **Antigravity CLI 1.5.25: `PreToolUse` hooks now let the tool run when the hook itself fails** (missing binary, timeout or invalid JSON). A safety hook blocks only if it exits 0 with `{"decision":"deny"}`.
+   - Antigravity App v2.38.0 is out, adding automations that keep working in the same conversation across runs.
+   - The Antigravity CLI is now at 1.5.26.
 
 ---
 
@@ -38,317 +46,262 @@
 
 ### Anthropic (official, fetched)
 
-**New models (2026-11-09)**
+**Models, pricing and deprecations:** nothing changed. Current models are Fable 5.2, Opus 5.5, Sonnet 5.5 and Haiku 5.5.
 
-| Model ID | Input / Output per MTok | Cache read | Batch | Fast mode | Context / Max output |
-|---|---|---|---|---|---|
-| `claude-fable-5-2` | $8 / $40 | $0.20 | $4 / $20 | $16 / $80 (`speed: "fast"`) | 1M / 128K |
-| `claude-mythos-5-2` | same as Fable 5.2 | | | | |
+**Platform**
+- **Dec 4: File checks for Inference hooks (beta, Claude Enterprise).** Your own security server can allow or deny files that members upload on claude.ai, before the files are stored. ([docs](https://platform.claude.com/docs/en/manage-claude/inference-hooks-file-checks))
+- **Dec 5: joint statement from Anthropic and OpenAI on cryptography.**
+  - While testing unreleased models, both labs separately found weaknesses in some widely used cryptography.
+  - NIST's post-quantum standards are not affected.
+  - Both labs ask the industry to move to post-quantum cryptography quickly, and both plan to move their own systems by the first half of 2027.
 
-- **Mythos 5.2 access:** only for organizations verified through programs such as the Cyber Verification Program.
-- **Fable 5.2 behavior:**
-  - Adaptive thinking is always on.
-  - Default effort is `high`.
-  - Knowledge cutoff is June 2026.
-  - It will not be retired before 2027-11-09.
-- **Where to get it:** the Claude API, Claude Platform on AWS, Microsoft Foundry, and Google Cloud.
-  - On Amazon Bedrock the ID is `global.anthropic.claude-fable-5-2`.
-- **Breaking changes compared with Fable 5.1:**
-  - A failed prefix check returns 400 when `prefix_mismatch_behavior` is unset.
-  - `computer_20251124` returns 400; migrate to `computer_toolset_20260801`.
-  - `tool_choice: any` and `tool_choice: tool` return 400.
-  - Remove `temperature`, `top_p` and `top_k`.
-  - The advisor tool must be Fable 5.2 or Mythos 5.2.
-  - Thinking blocks work only within the account that created them, or a linked account.
-  - 30-day data retention is required; zero data retention is not available by default.
+**SDKs**
 
-**API and platform**
+| Package | Version | Date | Notes |
+|---|---|---|---|
+| Python `anthropic` | **2.18.0** | Dec 7 | See below. |
+| TypeScript `@anthropic-ai/sdk` | **1.18.0** | Dec 7 | Same changes as Python. A `0.34.0-alpha.0` is on the `alpha` tag. |
+| `@anthropic-ai/claude-agent-sdk` (npm) | **0.3.337** (latest, Dec 4) / **0.3.339** (next, Dec 7) | | See below. |
+| Python `claude-agent-sdk` | **0.2.190** | Dec 4 | No changelog published. |
 
-- **2026-11-12:** Claude Managed Agents can now be self-hosted. Contact your account team for access.
-- **2026-11-17:** Linked billing (beta), using header `user-profiles-billing-2026-10-01`.
-  - It lets customers pay for your app's usage through their own Claude organization.
-  - You set `billing_policy` on each request.
-- **2026-11-16 and 2026-11-23:** organization webhooks gained four new events: `external_key.failed`, `external_key.recovered`, `external_storage.failed` and `external_storage.recovered`.
-- **2026-11-16:** text watermarking now covers Opus 4.6, Opus 4.5, Sonnet 4.5 and Haiku 4.5.
-- **2026-11-23:** Enterprise Frontier Safeguards (beta).
-  - It offers zero data retention on the most capable models.
-  - Encrypted "Sealed Safety Data" is written to your own cloud bucket.
-- **2026-11-13, 2026-11-30 and 2026-11-20 to 11-23:** Analytics and Compliance API changes.
-  - A new projects endpoint: `GET /v1/organizations/analytics/projects`.
-  - Project IDs now start with `chan_`.
-  - A new `project_ids[]` filter.
-  - Fixes for undercounted usage.
-- **2026-12-01:** Claude Managed Agents on Amazon Bedrock (beta). It is run by AWS, billed by AWS, and access is controlled through IAM.
-- **2026-12-03:** Terraform provider (beta), `anthropics/anthropic`. It manages workspaces, service accounts, Workload Identity Federation, and Managed Agents resources (agents, environments, vaults, skills).
+**Changes in `anthropic` 2.18.0 and `@anthropic-ai/sdk` 1.18.0.** Nothing is labelled breaking, but these changes affect existing code:
+- **Errors:** a dropped connection now raises `APIConnectionError`, and a timeout raises `APITimeoutError`.
+  - This covers connections lost while reading a streamed or raw response, and failed credential requests (Workload Identity Federation, Bedrock, Vertex and saved login).
+  - In Python, code that caught `httpx2`, `botocore` or `google-auth` errors must catch these instead.
+  - In TypeScript, code that caught `WorkloadIdentityError` must catch these instead.
+- **Beta user profiles:**
+  - The SDK no longer sends a beta value by default.
+  - `trust_grants`, `external_id` and `external_user_onboarded_at` are **removed**. Use `programs`, `external_user_details.reference_id` and `external_user_details.onboarded_at` instead.
+  - Added: `policy_attestations` (beta header `platform-efs-attestation-2026-11-05`) and `enforcement_status`.
+- **Logging:** values the API marks as sensitive now print as `REDACTED`. Auth headers are hidden in Python debug logs.
 
-**SDKs** (version numbers from the npm and PyPI registries)
+**Agent SDK (TypeScript)**
+- **0.3.337:** when auto mode couldn't check an action, the run now ends with `is_error: true` and throws. To keep the old behavior, set `CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR=1`.
+- **0.3.339:** new `askWhenAutoModeCannotCheck` option, which sends those actions to `canUseTool` instead of refusing them.
 
-| Package | Versions in this period | Latest |
+**MCP:** no spec revision after 2026-07-28. The GitHub README still points to that schema. modelcontextprotocol.io was blocked, so this is partly verified.
+
+### OpenAI (API changes [official-search]; SDKs fetched from GitHub, npm and PyPI)
+
+**New models and pricing:** none found.
+
+**API**
+- **Dec 4:** organization profile and settings through the Admin API (GA). With an Admin API key you can:
+  - read and change the organization name and description
+  - choose which optional service tiers projects may use
+  - control who can create user-owned project keys and service-account keys
+- **About Dec 4–5:** Agents API memory and history (beta).
+  - A memory store holds plain-text notes the agent can save and edit.
+  - A history store lets the agent search earlier sessions and read their original messages.
+  - You turn them on per agent or per session.
+  - One secondary source says the `OpenAI-Beta: agents=v1` header is required [unverified].
+- No changelog entries dated Dec 5–8 were found.
+
+**SDKs (fetched)**
+
+| Package | Version | Date | Notes |
+|---|---|---|---|
+| `openai` (Python) | **3.64.0** | Dec 5 | **Breaking (types):** external storage can now use a custom HTTPS endpoint. Check `provider.type != "custom_endpoint"` before reading `provider.region`, or you get an `AttributeError`. Also adds memory and history for beta agents, and per-model costs. |
+| `openai` (Python) | 3.65.0 | Dec 5 | Usage and costs grouped by completion window. |
+| `openai` (Python) | **3.66.0** | Dec 7 | Subagent token usage, moderation options for image edits, cyber access programs on agent sessions, and opt-in SDK errors on websocket connect (planned as the default in v4). |
+| `openai` (Node) | **7.70.0** / **7.71.0** | Dec 5 | Same `provider.region` breaking change. Adds organization profile and policy management. |
+| `openai-agents` (Python) | 0.26.2 stable (no change); **1.0.0-alpha.5** | Dec 7 | The alpha is published only as GitHub release wheels, not on PyPI. It adds Pydantic `output_type`, handoffs to subagent roles, guardrails on tool calls and final answers, `RunHooks`, steering and stopping a turn, and on-demand compaction. Coming from alpha.4, set `DOCKER_HOST` before `codex exec-server` starts, and set `inherit_env="all"` on sandboxes. |
+| `@openai/agents` (JS) | 0.23.1 | | No change. |
+
+**News**
+- **Dec 3:** "How we measure alignment" [official-search]. See the reading list.
+- **Dec 5:** the joint cryptography statement with Anthropic [official-search].
+
+### Google ([official-search] unless marked; SDKs fetched)
+
+**New models**
+
+| Model ID | Date | Notes |
 |---|---|---|
-| Python `anthropic` | 2.7.0 (Nov 9) to 2.17.0 (Dec 3) | 2.17.0 |
-| TypeScript `@anthropic-ai/sdk` | 1.7.0 (Nov 9) to 1.17.0 (Dec 3) | 1.17.0 |
-| `@anthropic-ai/claude-agent-sdk` (npm) | 0.3.319 to 0.3.336 | 0.3.336 |
-| Python `claude-agent-sdk` | 0.2.179 to 0.2.189 | 0.2.189 |
+| `gemini-4-live`, `gemini-4-live-translate` | Dec 2 | Live API. They replace `gemini-3.8-live`. Pricing not found. The 131K input limit and "70+ languages" claims are [unverified]. |
 
-**Context from before this period:** API version `2026-10-21` removed the sampling parameters. On the same day, major SDK versions shipped with breaking changes: Python 2.0.0, TypeScript 1.0.0 and Go 2.0.0.
+**API**
+- **Dec 3: Interactions API mid-conversation updates (preview, `v1beta`).** A new `system_input` step can change the system instructions, or add and remove function tools, partway through a conversation. Doing this doesn't invalidate the prompt cache. It works with Gemini 4 Carbon, Neon and Hydrogen.
+- **Dec 4: durable implicit caching for Gemini 4.**
+  - Evicted cache prefixes are kept on encrypted SSD for up to 12 hours, with no storage fee.
+  - **Explicit caching (`cachedContents`) is not supported on Gemini 4 models.**
+  - Projects with zero data retention keep in-memory caching.
+- **Confirmed Gemini 4 Carbon and Neon limits** (Agent Platform model pages):
+  - The context window and the maximum output are both **1,048,576 tokens**, as one shared budget for input, thinking and output.
+  - One output segment is limited to 65,536 tokens when streaming and 32,768 otherwise. Longer outputs use "long decodes".
 
-**MCP:** no platform release note in this period. Web search suggests the latest spec revision is still 2026-07-28 [unverified].
+**SDKs (fetched)**
+- **`google-genai` 3.8.0 (Python and JS), Dec 8:**
+  - New `ImageConfig.background`, `ImageConfig.task` and `Part.image_metadata`.
+  - Citations and image metadata in the Interactions API.
+  - HTTP 529 errors are retried by default. The changelog says this takes effect after 2027-01-15.
+  - `service_tier` appears in usage metadata.
+  - No breaking changes.
+- **Gemini CLI 0.72.1, Dec 7:** a patch so that cancelling a turn no longer hangs during a `web_search`. 0.73.0 is still in preview.
+- **ADK:** no new releases. Python is 2.16.0, JS is 2.5.0, and Java 1.16.0 was tagged Nov 30.
 
-### OpenAI (mostly [official-search]: official pages were blocked; SDK repos fetched from GitHub)
-
-**New models**
-
-| Model ID | Date | Input / Cached / Output per 1M | Context / Max output |
-|---|---|---|---|
-| `gpt-6.2-astra` | Nov 17 (one source says Nov 18) | $8 / $0.40 / $40 | 1.05M (922K input) / 128K |
-| `gpt-6.2-sol` | Nov 17 | $2 / $0.10 / $10 | 1.05M / 128K |
-| `gpt-6.2-astra-healthcare`, `gpt-6.2-sol-healthcare` (plus 6 and 6.1 healthcare variants) | Nov 24 | same as base; promotional pricing through at least Dec 31 | Responses API only |
-| `gpt-live-1.1` (Live/Realtime voice) | Nov 19 | $0.05/min active, $0.02/min standby | n/a |
-
-**GPT-6.2 pricing modifiers**
-
-| Option | Effect on price |
-|---|---|
-| Batch | 50% of standard |
-| Prompts over 272K input tokens | 2× input, 1.5× output |
-| Fast mode | 2× standard |
-| Background windows (beta) | 30% off for 2 hours, 40% off for 8 hours |
-
-- The GPT-6.2 models have no Flex processing.
-- Tool calling with GPT-6.2 requires the Responses API.
-
-**API features**
-
-- **Responses API with GPT-6.2 (2026-11-17)**
-  - Top-level `instructions` is now placed *after* `input`. To keep it cacheable, move it into a leading developer message.
-  - Reasoning items are dropped after prefix edits or identity changes. The new `input_transformations` field reports these drops.
-  - New `reasoning.context` field.
-  - New `configuration_update` input item, which changes the reasoning effort partway through a conversation.
-- **Agents API sessions (beta), 2026-11-23 and 11-26**
-  - A per-session spend cap, with status `budget_reached`.
-  - `vault_ids` on sessions.
-- **2026-12-03:** health alerts and monthly hard spend limits for each project API key.
-  - When a key hits its limit, requests return the error `api_key_spend_limit_exceeded`.
-  - Health alerts can watch error rate, cache hit rate, rate-limit use and spillover between service tiers.
-- **2026-11-16:** a free CSAM image classifier for approved organizations.
-- **MCP:** `connector_id` is deprecated for models released after 2026-09-01. The guide page is undated.
-- **Live API MCP server configuration:** seen only in the openai-node v7.60.0 release notes [unverified in changelog].
-
-**SDKs (fetched from GitHub)**
-
-- **openai-python:** latest is v3.63.0 (Dec 3).
-  - v3.61.0 (Nov 30) deprecated Evals and saved prompt references.
-- **openai-node:** latest is v7.69.0 (Dec 3).
-- **openai-agents-python:** latest stable is v0.26.2 (Dec 1).
-  - v0.26.0 (Nov 24) has breaking changes: Docker `InContainerMountStrategy` mounts are rejected, and the Codex tool needs explicit grants for local images.
-  - The 1.0.0 alphas (alpha.1 on Nov 20 to alpha.4 on Dec 4) are built on Codex Core. In them, `result.final_output` becomes `result.output_text`, classic code moves to `openai_agents.classic`, and `agent.run()` replaces the old Runner calls. Plan ahead for this.
-- **@openai/agents (JS):** latest is 0.23.1 (Dec 1).
-  - It now requires `@modelcontextprotocol/client` ^2.3.0.
-  - It fixes a bug where a rejected tool call could still run after the default approval settings changed.
-
-### Google (mostly [official-search]: official pages were blocked; SDK, ADK and CLI repos fetched from GitHub)
-
-**New models**
-
-| Model ID | Date | Price per 1M (input / output) | Notes |
-|---|---|---|---|
-| `gemini-4-carbon` | Nov 10 | $2 / $10 introductory until Nov 30, **now $4 / $20** | Frontier model, paid tier only. Context about 1M tokens [unverified]. |
-| `gemini-4-hydrogen` | Nov 12 | $1.50 / $7.50, flat across 1M context | Fast model for agents and coding. GA on Agent Platform; GA on the Gemini API [unverified]. Robotics variant available. |
-| `gemini-4-neon` | Nov 18 | $3 / $15 (cached input $0.15) | 1M context; 512K inside Antigravity. Default model in Antigravity. GA status unconfirmed. |
-| `gemini-decision-1` | Nov 11 | $0.10 input / $0 output | New **Decisions API** (`client.decisions.create`) for closed-set choices: yes/no, multiple choice with up to 255 options, and rubric scoring. Up to 1,000 questions per input. Median latency 50–100 ms. |
-| `gemini-omni-1.2-flash` | Nov 5 to 10 | $0.07/sec at 720p | Generates 15-second native video. 30% cheaper than Omni 1.1. |
-| Genie 4 (world model) | ~Nov 19 [unverified] | ~$0.10/sec [unverified] | 720p at 24fps. |
-
-**SDK: `google-genai` v3.0.0, released Nov 5–6 (Python and JS, fetched)**
-
-Breaking changes:
-- The default API version is now `v1`. The Live API, caches, and the `*-latest` aliases are only on `v1beta`; set `GOOGLE_GENAI_API_VERSION` to keep using them.
-- The default Python HTTP client is now httpx2. To go back to httpx, install `google-genai[httpx]` and set `GOOGLE_GENAI_HTTP_CLIENT=httpx`.
-- `CodeExecutionResultStep.result` is now a union type.
-- The JS SDK needs Node 22 or later.
-
-Later releases, up to the latest (v3.7.0, Dec 2–3):
-- v3.1.0: `xhigh` thinking level.
-- v3.2.0: Decisions API.
-- v3.4.0: tool search.
-- v3.5.0: experimental Live Interactions over WebSocket and WebRTC.
-- v3.7.0: Agent Templates and `agents.update`, `stream_function_call_arguments`, and server-side tool invocations.
-
-**Agent Development Kit (ADK) for Python (fetched): latest is v2.16.0 (Dec 3)**
-
-- **v2.14.0:** the Environments, A2A and eval modules are now GA. Enum tool arguments now arrive as enum members, which is a breaking change.
-- **v2.15.0:** adds pass@k evaluation metrics and GoogleMapsToolset, and **removes the Visual Agent Builder** from ADK Web.
-- **v2.16.0:** supports google-genai 3.x. `Workflow.retry_config` can no longer be changed after it is created (breaking).
-
-**Gemini Enterprise Agent Platform** (Vertex AI under a new name; Agent Engine is now "Agent Runtime") [official-search]
-
-- **Agent Gateway for GKE:** preview.
-- **3-legged OAuth through Agent Identity:** GA (Nov 13). ADK A2A agents can now call MCP servers on the user's behalf.
-- **Autonomous agent scheduling:** GA (Nov 16). Calls on the new Deferred tier cost 50% less.
-- **Gemini 3.8 Flash tuning:** GA (Nov 20).
-- **Security fix (Nov 30):** a server-side request forgery (SSRF) bug in App Builder `/api-proxy`, affecting apps built before 2026-09-02.
-
-**Gemini CLI (fetched):** latest is v0.72.0 (Dec 2).
-- The A2A server now enforces bearer-token authentication.
-- System MCP servers with insecure file permissions are skipped.
+**Agent Platform (Vertex) and Gemini Enterprise**
+- **Dec 2:** Gemini 4 Carbon and Neon are now available in AlphaEvolve.
+- **Dec 3:** new Agent Platform Workbench images no longer include the legacy Gemini CLI. Google recommends the Antigravity CLI instead.
+- Two claims from a single search summary could not be found again [unverified]:
+  - `gemini-2.5-flash` and `-flash-lite` deprecated on Agent Platform from 2026-12-23
+  - cache-write controls arriving on 2027-01-12
 
 ---
 
 ## c. Coding agents
 
-### Claude Code (official). Latest is **2.1.336** (Dec 3); the stable channel is **2.1.332**
+### Claude Code (official). Latest is **2.1.337**, `next` is **2.1.339**, stable is still **2.1.332**. Version 2.1.338 was never published.
+
+**2.1.337 (Dec 4)**
+- **Behavior change:** when auto mode couldn't check an action, `claude -p` and SDK runs now end with `is_error: true` and **exit code 1**. To keep the old behavior, set `CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR=1`.
+- `/plugin install <git address>` installs a plugin straight from a git address.
+- Skills can run in the background, in Desktop, cloud sessions and Remote Control.
+- `allowedMcpServers` no longer blocks the built-in Artifacts server; `deniedMcpServers` still does.
+- Warnings and notices in the conversation now start with a `∷` mark.
+
+**2.1.339 (Dec 7, `next` channel only)**
+- **Haiku 5.5** is now in `/model` on Bedrock, Vertex and Foundry.
+- **Heads-up:** new warnings say the client-side safety check in auto mode is ending for sessions that connect directly or through a gateway. These move to a server-side check. **Hooks that edit tool input will be affected.** No date has been given.
+- **Breaking and behavior changes:**
+  - Binaries are now compiled ahead of time. They ignore `BUN_OPTIONS` and `BUN_INSPECT`, and need a stack limit of at least 540 KB. On Linux they may not start with `vm.overcommit_memory=2` or a low `ulimit -d`.
+  - Remote Control asks before turning on by default. The `disableRemoteControl` setting is read differently.
+  - With the Bash sandbox behind a proxy, HTTP hooks need each hook's host listed in `sandbox.network.allowedDomains`.
+  - Numeric environment variables now keep their unit: `64k` means 64000, and duration values like `60s` are ignored.
+  - On Windows, temp paths use long names instead of 8.3 short names. Update hooks and permission rules that name short paths.
+  - macOS computer use requires macOS 14 or later.
+  - **Self-hosted runner:**
+    - `--trust-workspace false` needs the host's `settings.json` filled in before you update.
+    - Config mounted from a Kubernetes ConfigMap or Secret is read differently; hook scripts there need file mode `0755`.
+    - Wrapper scripts must pass three new variables.
+- **Fixes:**
+  - The first message after a pause or resume was sometimes sent and billed twice.
+  - `/btw` no longer re-pays for the whole conversation after a break.
+  - Edit no longer rewrites line endings in files that mix CRLF and LF.
+  - Recurring scheduled tasks no longer skip or double-fire runs.
+
+### Codex (fetched). Stable CLI is still **0.174.0** (Dec 4)
+
+- **0.175.0 was never released as stable.** It stopped at alpha.28.
+- The 0.176.0 alphas run from alpha.1 to **alpha.39 (Dec 8)**, with empty release notes. Expect 0.176.0 stable soon.
+- The Codex changelog has some undated December items [official-search]: MCP over Unix sockets in Codex Desktop, an opt-in indexed web-search default, and a fix to account refresh for new cloud sessions.
+- Dec 23: the automatic switch away from GPT-5.6 Sol and Terra still stands (see section g).
+
+### Antigravity
+
+**CLI 1.5.17 to 1.5.26** (Nov 25 to Dec 8, fetched from the official GitHub CHANGELOG; the last report stopped at 1.5.16)
 
 | Version | Date | Highlights |
 |---|---|---|
-| 2.1.319 | Nov 6 | MCP tasks run in the background. New setting `permissions.denyInsteadOfPrompting`. New `/claude-api latency-optimize`. |
-| 2.1.321 | Nov 9 | Fable 5.2 becomes the default Fable model. |
-| 2.1.323 | Nov 12 | **Code Mode** (experimental): Claude writes JavaScript that calls its tools. |
-| 2.1.325 | Nov 13 | **Behavior change:** sandboxed Bash now follows the normal permission flow. Set `sandbox.autoAllowBashIfSandboxed: true` to restore the old behavior. |
-| 2.1.327 | Nov 17 | `claude mcp add-json <name> -` reads the JSON from stdin. `/status` lists broken config files. |
-| 2.1.328 | Nov 18 | `onFailure: "block"` option for `mcp_tool` hooks. |
-| 2.1.329 | Nov 19 | `/tasks` shows scheduled tasks. **Most scheduled tasks saved by older versions must be scheduled again.** |
-| 2.1.330 | Nov 20 | `/loop` and recurring tasks can run for 30 days instead of 7. More broad `rm` commands now need approval. |
-| 2.1.331 | Nov 23 | Code Mode on Bedrock, Agent Platform and Foundry. `claude doctor` checks API connectivity. The `sonnet` alias now points to Sonnet 5.5 on Agent Platform and Foundry. |
-| 2.1.332 | Nov 24 | Skills from MCP servers (beta), named `server:skill`. New `PreSkillShellCommand` hook. Auto mode is on by default for Sonnet 5/5.5 on third-party providers. |
-| 2.1.333 | Nov 30 | `/code-review` reads a `REVIEW.md` file. You can stop one workflow agent while the others keep running. |
-| 2.1.334 | Dec 1 | **Auto-compact now triggers at about 400K tokens on most 1M-context models** (rolling out). New `modelPricing` keys for cache writes. |
-| 2.1.335 | Dec 2 | `claude mcp add --web` adds a server as a claude.ai connector. New `/claude-api harness-audit`. |
-| 2.1.336 | Dec 3 | Enterprise Admin Console can push hooks and the status line. Custom base URLs for Bedrock, Agent Platform and Foundry. Sign-in to a Bedrock proxy through your identity provider. |
+| 1.5.17 | Nov 25 | **Security fix:** sensitive-file protections could be bypassed in Enterprise sessions. Proactive OAuth refresh. |
+| 1.5.19–1.5.20 | Nov 28–29 | `agy conversations list/clean/compact`, a transcript mode, and rewind. |
+| 1.5.21 | Dec 1 | `PostToolUse` hooks can return `overwriteResult` to redact tool output. Versioned skill directories load only one version. |
+| 1.5.22 | Dec 2 | `agy usage` (text or JSON output). |
+| 1.5.23 | Dec 3 | ACP `session/fork`. `!` bash mode in remote-agent sessions. |
+| 1.5.24 | Dec 4 | `/theme`, and voice dictation in remote-agent sessions. |
+| **1.5.25** | Dec 5 | **`PreToolUse` hooks fail open** when the hook errors (missing binary, timeout, invalid JSON). To block, a hook must exit 0 with `{"decision":"deny"}`. Hooks your organization requires still fail closed. **`CLI_GRAPHICS` is renamed `AGY_CLI_GRAPHICS`.** |
+| **1.5.26** | Dec 8 | In `agy acp`, MCP tools load lazily by default. To load them all at startup, use `_meta.antigravity.eagerMcpServers`. HTTP MCP works in the default single-process ACP. New `/credentials`. The "request review" permission preset for remote agents is removed. |
 
-### Codex (fetched from GitHub). Latest stable CLI is **0.174.0** (Dec 4)
+**App v2.38.0.** The official download page confirms it exists [official-search].
+- Automations can keep working in the same conversation across runs. The Automations page is split into Scheduled, Always on and Paused [official-search, changelog has no version numbers].
+- A setting hides your name, email and photo while screen-sharing [unverified].
+- Bring-your-own API keys for Personal plans [unverified].
+- One claim that the default Flash model changed is doubtful [unverified].
 
-| Version | Date | Highlights |
-|---|---|---|
-| 0.167.0 | Nov 6 | Agent command center (`codex agents`). Vertex AI setup during onboarding. |
-| 0.168.0 / 0.169.0 | Nov 13 | Opt-in TUI workspace for side-by-side conversations. Side-chat tabs. Cloud connection on macOS and Linux. Fix: `codex exec` now disables project config and MCP servers in untrusted directories. |
-| 0.170.0 | Nov 18 | WebRTC for realtime voice. Experimental support for MCP servers with the same name across environments. |
-| 0.171.0 | Nov 20 | **GPT-6.2 Sol becomes the default model.** TUI workspace on by default. `codex exec --remote`. |
-| 0.172.0 | Nov 24 | Stdio MCP servers start on first use. An approval reviewer per tool. Amazon Bedrock Runtime as a provider. |
-| 0.173.0 | Dec 2 | MCP connection sharing on by default. A failing PreToolUse hook can block the tool. Admins can turn off daemon updates. |
-| 0.174.0 | Dec 4 | `codex --cloud` and `codex resume --cloud`. One task list for local and Cloud tasks. `codex exec` follows your configured approvals. Remote plugin archives must be signed. |
-
-- **Codex app and Cloud** [official-search]: build 26.1120 previews CSV files as tables.
-- **Dec 2:** GPT-5.6 Sol and Terra were removed from the model picker. From **Dec 23**, conversations that used them switch automatically to GPT-6.2 Sol and GPT-6.1 Terra.
-
-### Antigravity ([official-search]). Latest app is **v2.37.0** (Nov 30); latest CLI is **v1.5.16** (Nov 24)
-
-**App**
-
-| Version | Date | Highlights |
-|---|---|---|
-| — | Nov 6 | Voice mode (blog post). |
-| — | Nov 10 | Gemini 4 Carbon and `/swarm` (preview). |
-| 2.32.0 | Nov 13 | **Dynamic Workflows**: parallel subagents orchestrated from Python. |
-| 2.33.0 | Nov 17 | SSH to remote Linux machines. GitHub pull request status pills. |
-| — | Nov 18 | Gemini 4 Neon becomes the default model. Orchestrator can use Neon to plan and Hydrogen to carry out the work. |
-| 2.34.0 | — | MCP Apps support [unverified]. |
-| 2.37.0 | Nov 30 | Models your plan can't use are grouped in the model selector. Thinking-effort header. Fixes to the usage panel. |
-
-- **Nov 30 model lineup change** [unverified]: Gemini 3.8 Flash, Gemini 4 Argon and Claude Sonnet 4.6 were removed from the model selector. Opus 5.5 and Sonnet 5.5 remain.
-
-**CLI**
-
-- New `--agent` flag. An unknown agent is now an error: headless runs exit with code 1.
-- New timeouts for MCP connections and tool calls.
-- Also available in preview inside Vertex Workbench (Nov 10).
+**Other**
+- IDE v2.10.0 (Dec 4) [official-search, contents unknown].
+- Dec 3: Developers Blog post on the Antigravity extension for Eclipse [official-search].
 
 ---
 
 ## d. Deprecations and breaking changes
 
+**New or changed this week**
+
 | Date | Vendor | What | Migration |
 |---|---|---|---|
-| 2026-11-17 | Google | `gemini-3.1-flash-live-preview` and `gemini-2.5-flash-preview-tts` shut down [official-search] | Use `gemini-3.8-live` and `gemini-3.8-flash-tts` (or `-lite-tts`). |
-| 2026-11-26 | Google | Vertex AI Extensions shut down [official-search] | Move to Agent Platform. |
-| 2026-11-30 | Anthropic | **Sonnet 4.5 retired** (`claude-sonnet-4-5*` now returns 404; still available on Bedrock) | Use `claude-sonnet-5-5`; follow the migration guide. |
-| 2026-11-30 | Anthropic | Fast mode removed for `claude-opus-4-8`: `speed: "fast"` now errors | Remove `speed`, or move to Opus 5.5. In Managed Agents this creates a new agent version. |
-| 2026-11-30 | OpenAI | `/v1/prompts` (prompt objects) shut down [official-search] | Move prompt text into your code. |
-| 2026-11-30 | OpenAI | Evals API, dashboard, Datasets and graders shut down [official-search] | OpenAI points to Promptfoo, or your own eval harness. |
-| 2026-11-30 | OpenAI | Agent Builder shut down [official-search] | Use exported code with the Agents SDK, or ChatGPT Workspace Agents. ChatKit remains. |
-| 2026-12-01 | OpenAI | `gpt-image-1-mini` and related image models shut down [official-search] | Use the `gpt-image-2.6` variants. |
-| 2026-12-01 | Google | `gemini-2.5-pro` is automatically routed to `gemini-3.8-flash`, and `gemini-2.5-flash` to `gemini-3.5-flash-lite` (Firebase docs). **Conflicts with the deprecations page**, which still says 2.5 is served. [official-search / conflicting] | Pin a 3.x or 4.x model explicitly. |
-| **2026-12-11** | OpenAI | **`gpt-5`, `gpt-5-mini`, `gpt-5-nano`, `gpt-5-pro`, `o3`, `o3-pro` shut down** [official-search] | Move to the GPT-6.2 family. The recommended replacement differs between page versions (`gpt-6.2-sol` or `gpt-6.1-sol`). |
-| **2026-12-15** | OpenAI | You can no longer create new self-serve fine-tuning jobs (moved up from 2027-01-06) [official-search] | Start any final jobs before this date. |
-| 2026-12-23 | OpenAI (ChatGPT and Codex, not the API) | GPT-5.6 Sol and Terra retired; conversations switch automatically | GPT-6.2 Sol and GPT-6.1 Terra. |
-| 2027-01-11 | OpenAI | GPT-5.2, 5.4 and 5.4 mini with EU data residency on the fast or priority tier shut down [official-search] | Use the Standard tier, or GPT-6.2. |
-| **2027-01-22** | Anthropic | **Opus 4.5 retired** (deprecated Nov 23) | Use `claude-opus-5-5`; follow the migration guide. |
-| 2027-01-28 | Google | `gemini-3.7-flash` shuts down on Agent Platform. On the Gemini API it is already routed to 3.8 Flash. [official-search] | Use `gemini-3.8-flash`. |
-| 2027-02-10 | OpenAI | Older `gpt-image-2` models shut down [official-search] | Use the `gpt-image-2.6` variants. |
-| 2027-02-26 | OpenAI | `whisper-1` and the `gpt-4o-*-transcribe` models shut down [official-search] | Use `gpt-live-transcribe` or `gpt-transcribe`. |
-| 2027-03-15 | Google | `gemini-2.5-flash-image` shuts down [official-search] | Use Gemini 3.1 Flash Lite Image. |
-| 2027-04-01 | OpenAI | `gpt-5.1` and other models shut down [official-search] | Use GPT-6.2. |
-| 2027-05-07 | Google | `gemini-3.1-flash-lite` shuts down [official-search] | Use a newer Flash Lite model. |
+| **2026-12-11** | OpenAI | `gpt-5` (and dated snapshots), `gpt-5-mini`, `gpt-5-nano`, `gpt-5-pro`, `o3`, `o3-pro` shut down. Fine-tunes on these base models stop too. [official-search] | `gpt-5` and pro models → `gpt-6.2-sol`; for pro models, secondary sources say to set `reasoning.mode` to pro [unverified]. `gpt-5-mini` → `gpt-6.1-terra`. `gpt-5-nano` → `gpt-6-luna`. |
+| **2026-12-15** | OpenAI | No new self-serve fine-tuning jobs. Confirmed; some OpenAI pages still show Jan 6. [official-search] | Start any final jobs now. Existing fine-tunes keep serving until their base model retires. |
+| **2026-12-15** | Google | **New:** `gemini-4-argon` routes to `gemini-4-carbon`, and leaves AI Studio. [official-search] | Switch to `gemini-4-carbon` yourself. Before the switch, check `thinking_level`, `max_output_tokens` and client timeouts. |
+| Dec 1 (confirmed) | Google | On the Gemini Developer API, `gemini-2.5-pro` is served by `gemini-3.8-flash` and `gemini-2.5-flash` by `gemini-3.5-flash-lite`, billed at the replacement's price. `gemini-2.5-flash-lite` is still served. [official-search] | Pin a 3.x or 4.x model explicitly. Your evals on 2.5 no longer describe what you're getting. |
+| — | Google | Explicit caching (`cachedContents`) doesn't work with Gemini 4 models. [official-search] | Rely on implicit caching: put stable content at the start of the prompt. |
+| — | Google | `gemini-3.7-flash`: on the Gemini API the deprecations page now shows shutdown "N/A", and requests route to 3.8 Flash. The 2027-01-28 date applies to Agent Platform only, and third-party trackers disagree on whether it is for 3.6 or 3.7 Flash. [official-search / unverified] | Use `gemini-3.8-flash`. |
+| 2026-12-18 | Google | `gemini-3.1-flash-tts` preview and two 2.5 TTS previews shut down [unverified] | Use `gemini-3.8-flash-tts`. |
+| 2026-12-23 | Google (Agent Platform) | `gemini-2.5-flash` and `-flash-lite` deprecated [unverified, couldn't be found again] | Pin a newer model. |
 
-**Breaking changes in code and SDKs**
+**Breaking changes in SDKs and tools**
 
-**Anthropic**
-- Fable 5.2 changes: see section b.
-- Claude Code 2.1.325 changed the default for sandboxed Bash permissions.
-- Claude Code 2.1.329 requires most scheduled tasks to be scheduled again.
+| Item | Change | Migration |
+|---|---|---|
+| Anthropic `anthropic` 2.18.0 / `@anthropic-ai/sdk` 1.18.0 | Dropped connections and failed credential requests raise `APIConnectionError`. User-profile fields are removed. | Update `except`/`catch` blocks. Switch to `programs` and `external_user_details.*`. |
+| Claude Code 2.1.337 / Agent SDK 0.3.337 | Headless runs exit 1 when auto mode couldn't check an action. | Handle the error in CI, or set `CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR=1`. |
+| Claude Code 2.1.339 (`next`) | Ahead-of-time binaries, a new Remote Control default, and changes to the self-hosted runner and to how env-var units are read. | Read the 2.1.339 notes before taking `next` or the next stable release. |
+| `openai` Python 3.64.0 / Node 7.70.0 | `provider.region` type change. | Check `provider.type` before reading `provider.region`. |
+| `openai-agents` 1.0.0-alpha.5 | `DOCKER_HOST` and `inherit_env` requirements. | Only affects you if you're on the alpha. |
+| Antigravity CLI 1.5.25 | `PreToolUse` hooks fail open. `CLI_GRAPHICS` is renamed. | Make safety hooks return an explicit deny, and test them. Rename the variable. |
+| Antigravity CLI 1.5.26 | ACP loads MCP tools lazily. | Opt in to eager loading if your client needs the full tool list at startup. |
 
-**OpenAI**
-- In the Responses API, `instructions` is now placed after `input` (GPT-6.2).
-- openai-agents-python v0.26.0 rejects Docker mount strategies. Its 1.0 alphas rename `final_output`.
-
-**Google**
-- `google-genai` v3.0.0 makes `v1` the default API version, switches to httpx2, and requires Node 22.
-- ADK v2.14 changes how enum tool arguments arrive. ADK v2.15 removes the Visual Agent Builder.
-- `thinking_level: MINIMAL` returns 400 on Gemini 3.7 and 3.8 Flash [unverified].
+**Still open from earlier reports** (dates unchanged)
+- 2026-12-23: GPT-5.6 Sol and Terra switched automatically in Codex
+- 2027-01-11: GPT-5.2/5.4 EU fast and priority tiers
+- 2027-01-22: Claude Opus 4.5 retirement
+- 2027-02-10: older `gpt-image-2` models
+- 2027-02-26: `whisper-1` and `gpt-4o` transcribe models
+- 2027-02-28: end of the Ultrafast promo price
+- 2027-03-15: `gemini-2.5-flash-image`
+- 2027-04-01: `gpt-5.1`
+- 2027-05-07: `gemini-3.1-flash-lite`
 
 ---
 
 ## e. Pricing changes
 
-**Anthropic**
-- Fable 5.2 costs $8 / $40, compared with $10 / $50 for Fable 5.1, a 20% cut.
-- Fast mode costs $16 / $80.
-
-**OpenAI** [official-search]
-- New GPT-6.2 prices: Astra $8 / $40, Sol $2 / $10.
-- Prompts over 272K input tokens pay a surcharge (2× input, 1.5× output).
-- Background windows give 30% off (2 hours) or 40% off (8 hours).
-- Ultrafast mode in ChatGPT Work and Codex costs 3× standard until 2027-02-28 as a promotion, then 6×.
-- `gpt-live-1.1` is billed per minute: $0.05 active, $0.02 standby.
-
-**Google** [official-search]
-- **Gemini 4 Carbon doubled to $4 / $20 on Dec 1**, when its introductory price ended. Gemini 4 Argon's introductory price also ended Nov 30; its new price wasn't found.
-- New prices: Hydrogen $1.50 / $7.50, Neon $3 / $15, and Decision 1 $0.10 input with free output.
-- Omni 1.2 Flash video is 30% cheaper.
-- The Agent Platform Deferred tier costs 50% less.
-- Antigravity Business has a pay-as-you-go option with no seat fee, or $30 per seat per month.
+- **Anthropic:** none.
+- **OpenAI:** none [official-search]. The Ultrafast promo is unchanged: 3× standard through 2027-02-28, then 6×. New SDK support for grouping usage and costs by completion window (3.65.0 / 7.71.0) makes it easier to measure what the background-window discounts save you.
+- **Google:**
+  - Gemini 4 implicit-cache prefixes kept on SSD have no storage fee.
+  - `gemini-2.5-pro` and `-flash` requests are now billed at the price of the model they are routed to [official-search].
+  - The Gemini 4 Argon price after its introductory period is still not on an official page. Secondary sources say $4 / $20 [unverified]; with the Dec 15 routing to Carbon, this hardly matters.
 
 ---
 
 ## f. What an AI engineer should do this week
 
-1. **Before Dec 11, find every call to `gpt-5*`, `o3` and `o3-pro`**, including model names stored in config, and move them to `gpt-6.2-sol` or `gpt-6.2-astra`. When you switch, move `instructions` into a leading developer message so prompts still hit the cache. Use the Responses API if you call tools.
-2. **Check your Anthropic model IDs.**
-   - Anything still pointing at `claude-sonnet-4-5*` has been failing since Nov 30.
-   - Plan the move off Opus 4.5 before Jan 22.
-   - Remove `speed: "fast"` from `claude-opus-4-8` calls.
-   - Try `claude-fable-5-2` at its lower price. First remove sampling parameters and forced `tool_choice`, and update to `computer_toolset_20260801`.
-3. **Pin your Gemini model IDs and the `google-genai` version.**
-   - If you call `gemini-2.5-*`, check whether requests are now quietly routed to 3.x models.
-   - Before upgrading to SDK v3, check that the `v1` default doesn't break your Live API, cache, or `*-latest` calls.
-   - Plan for the Carbon price doubling.
-4. **Start any final OpenAI self-serve fine-tuning jobs before Dec 15.** If you used the OpenAI Evals API, move those evals to Promptfoo or your own harness.
-5. **Check your coding-agent settings.**
-   - Claude Code: decide whether you want `sandbox.autoAllowBashIfSandboxed`, and schedule your scheduled tasks again.
-   - Codex: `codex exec` now follows your configured approvals.
-   - Pin the OpenAI Agents SDK below 1.0 until you are ready for the `result.output_text` rename.
+1. **Before Dec 11:** finish moving every `gpt-5*`, `o3` and `o3-pro` call, including model names in config files, to the confirmed replacements: `gpt-6.2-sol`, `gpt-6.1-terra` or `gpt-6-luna`. Fine-tunes on those base models stop working the same day. **Before Dec 15:** start any final self-serve fine-tuning jobs.
+2. **Google:**
+   - Move `gemini-4-argon` traffic to `gemini-4-carbon` before Dec 15.
+   - Stop relying on `gemini-2.5-pro` and `-flash`. They are already served by 3.x models, so pin the model you actually want and re-run your evals.
+   - On Gemini 4, remove any `cachedContents` code and put stable content at the start of prompts so implicit caching can work.
+3. **Check your agent hooks and headless runs.**
+   - **Antigravity:** `PreToolUse` safety hooks now let the tool run if the hook itself fails. Make each hook exit 0 with `{"decision":"deny"}`, and test that a hook that crashes doesn't let tools through.
+   - **Claude Code:** in CI, `claude -p` can now exit with code 1 when auto mode couldn't check an action. Handle that, or set the opt-out variable.
+4. **Update SDK error handling before upgrading.**
+   - Anthropic 2.18.0 / 1.18.0: catch `APIConnectionError` instead of transport and auth errors.
+   - OpenAI 3.64.0 / 7.70.0: guard reads of `provider.region`.
+   - Pin `google-genai` 3.8.0 if you want the new image fields. Its 529 retries take effect only after Jan 15.
+5. **Before the next Claude Code stable release:** read the 2.1.339 notes, especially for self-hosted runners, containers with low stack or memory limits, and any hooks that edit tool input.
 
 ---
 
 ## g. Status of last week's items
 
-This is the first run, so there were no earlier items to follow up. These items are open and will be checked next week:
-
-- **OpenAI GPT-6.2 launch date:** sources say Nov 17 or Nov 18. Also open: whether dated snapshot IDs exist, and which model replaces `gpt-5`.
-- **Google `gemini-2.5-*` routing:** Firebase says requests are routed from Dec 1, while the deprecations page says 2.5 is still served.
-- **Gemini 4 Carbon and Neon:** GA or preview status, and their official context and output limits.
-- **Antigravity:** contents of v2.34 to v2.36, whether v2.38.0 exists, and the Nov 30 removal of models from the selector.
-- **Genie 4:** model ID and pricing.
-- **Anthropic deprecations table:** it still lists `claude-haiku-4-5-20251001` as "not sooner than Oct 15, 2026", a date already past, and gives no deprecation notice.
+| Item from 2026-12-04 | Status now |
+|---|---|
+| GPT-6.2 launch date (Nov 17 or 18) | **Nov 17 confirmed** [official-search]. No dated snapshot IDs exist; the only ID is `gpt-6.2-sol`. |
+| Official replacement for `gpt-5` | **Resolved: `gpt-6.2-sol`** (mini → `gpt-6.1-terra`, nano → `gpt-6-luna`) [official-search]. One stale cached snippet still names the gpt-5.6 family. |
+| Dec 11 shutdown of `gpt-5` and `o3` | **Confirmed, date unchanged.** |
+| Dec 15 fine-tuning cutoff | **Confirmed, date unchanged.** |
+| Dec 23 retirement of GPT-5.6 Sol and Terra in Codex | **Confirmed by an official Codex changelog snippet, date unchanged.** The successor models come only from secondary sources. |
+| `gemini-2.5-*` automatic routing from Dec 1 | **Confirmed** for the Gemini Developer API. The "still served" reading came from an old copy of the deprecations page. The Vertex / Agent Platform dates are still unclear. |
+| Gemini 4 Carbon and Neon limits | **Confirmed:** 1,048,576-token context and output (one shared budget). Whether they are **GA or preview is still unclear**: only secondary sources say Carbon went GA on Nov 10. |
+| Antigravity v2.34–2.36, v2.38.0, Nov 30 model-selector removals | **v2.38.0 confirmed.** v2.34 and v2.36 have secondary sources only; nothing was found for v2.35. Sources about the Nov 30 removals **conflict** on whether the Claude 4.6 models were removed. |
+| Genie 4 model ID and pricing | Still unverified. Secondary sources agree on `genie-4` at $1.50 input, $9 text output and $17.50 video output per 1M tokens (about $0.10 per second). |
+| `thinking_level: MINIMAL` returns 400 on Gemini 3.7 and 3.8 Flash | **Confirmed in practice.** The official thinking docs don't list MINIMAL for those models, and GitHub issues show the 400. Send `LOW` instead. |
+| Gemini 4 Argon price after the intro period | Still unverified ($4 / $20). No longer matters much, because Argon routes to Carbon from Dec 15. |
+| `claude-haiku-4-5` deprecation date already past | **No change.** The table still says "not sooner than 2026-10-15", and no deprecation has been announced. |
+| `claude-mythos-preview` retirement | Still "to be announced". |
+| `gemini-3.7-flash` 2027-01-28 shutdown | **Reclassified.** It has no shutdown on the Gemini API: requests route to 3.8 Flash. The date applies to Agent Platform, and sources disagree on whether it is for 3.6 or 3.7 Flash. |
+| MCP spec revision | Still 2026-07-28. |
 
 ---
 
@@ -356,64 +309,59 @@ This is the first run, so there were no earlier items to follow up. These items 
 
 ### Anthropic (official, fetched)
 - https://platform.claude.com/docs/en/release-notes/overview
-- https://platform.claude.com/docs/en/about-claude/models/overview
+- https://platform.claude.com/docs/en/manage-claude/inference-hooks-file-checks
 - https://platform.claude.com/docs/en/about-claude/model-deprecations
+- https://platform.claude.com/docs/en/about-claude/models/overview
 - https://platform.claude.com/docs/en/about-claude/pricing
-- https://platform.claude.com/docs/en/models/fable-5-2/overview
-- https://www.anthropic.com/claude-fable-and-mythos-5-2
-- https://www.anthropic.com/news
-- https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md (dates from registry.npmjs.org)
-- https://platform.claude.com/docs/en/managed-agents/amazon-bedrock
+- https://www.anthropic.com/news/joint-statement-cryptography
+- https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md (publish dates and dist-tags from https://registry.npmjs.org/@anthropic-ai/claude-code)
+- https://github.com/anthropics/anthropic-sdk-python/blob/main/CHANGELOG.md
+- https://github.com/anthropics/anthropic-sdk-typescript/blob/main/CHANGELOG.md
+- https://github.com/anthropics/claude-agent-sdk-typescript/blob/main/CHANGELOG.md
+- https://pypi.org/pypi/anthropic/json and https://pypi.org/pypi/claude-agent-sdk/json
+- https://github.com/modelcontextprotocol/modelcontextprotocol (README)
 
 ### OpenAI
+Official GitHub, npm and PyPI pages, fetched:
+- https://github.com/openai/codex/releases
+- https://registry.npmjs.org/@openai/codex
+- https://raw.githubusercontent.com/openai/openai-python/main/CHANGELOG.md
+- https://raw.githubusercontent.com/openai/openai-node/master/CHANGELOG.md
+- https://github.com/openai/openai-agents-python/releases/tag/v1.0.0-alpha.5
+- https://pypi.org/pypi/openai/json
+- https://registry.npmjs.org/@openai/agents
+
 Official pages, seen through search snippets only:
 - https://developers.openai.com/api/docs/changelog
 - https://developers.openai.com/api/docs/deprecations
 - https://developers.openai.com/api/docs/pricing
-- https://developers.openai.com/api/docs/models/gpt-6.2-astra
 - https://developers.openai.com/api/docs/models/gpt-6.2-sol
-- https://developers.openai.com/api/docs/guides/latest-model
-- https://developers.openai.com/api/docs/guides/spend-limits
+- https://developers.openai.com/api/docs/guides/agents-api/sessions/memory-and-history
 - https://developers.openai.com/codex/changelog
-- https://developers.openai.com/codex/models
-- https://openai.com/index/introducing-gpt-6-2-astra-sol/
-- https://help.openai.com/en/articles/20001656-healthcare-model-configurations-in-the-openai-api
-- https://help.openai.com/en/articles/9624314-model-release-notes
+- https://openai.com/index/how-we-measure-alignment/
+- https://openai.com/index/joint-statement-recent-advances-cryptography/
 
-Official GitHub pages, fetched:
-- https://github.com/openai/codex/releases
-- https://github.com/openai/openai-python/releases
-- https://github.com/openai/openai-node/releases
-- https://github.com/openai/openai-agents-python/releases
-- https://github.com/openai/openai-agents-js/releases
-
-Secondary, unverified: tecadmin.net and releasebot.io roundups, and community.openai.com threads.
+Secondary, unverified: releasebot.io, mlq.ai, neomanex.com, digitalapplied.com, ideabro.ai and community.openai.com.
 
 ### Google
+Official GitHub, npm and PyPI pages, fetched:
+- https://github.com/googleapis/python-genai/blob/main/CHANGELOG.md
+- https://github.com/googleapis/js-genai/blob/main/CHANGELOG.md
+- https://www.npmjs.com/package/@google/gemini-cli
+- https://github.com/google-antigravity/antigravity-cli/blob/main/CHANGELOG.md
+- https://pypi.org/project/google-adk/
+
 Official pages, seen through search snippets only:
+- https://ai.google.dev/gemini-api/docs/changelog
 - https://ai.google.dev/gemini-api/docs/deprecations
-- https://ai.google.dev/gemini-api/docs/changelog (no November entries indexed)
+- https://ai.google.dev/gemini-api/docs/generate-content/caching
+- https://ai.google.dev/gemini-api/docs/models/gemini-4-argon
 - https://docs.cloud.google.com/gemini-enterprise-agent-platform/release-notes
-- https://firebase.google.com/docs/ai-logic/models
+- https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon
+- https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon
+- https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/thinking
+- https://antigravity.google/download/
 - https://antigravity.google/docs/changelog/
-- https://antigravity.google/changelog?tab=cli
-- https://antigravity.google/docs/models/
-- https://antigravity.google/pricing
-- https://antigravity.google/blog/gemini-4-carbon-in-google-antigravity/
-- https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-carbon/
-- https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-hydrogen/
-- https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/
-- https://blog.google/innovation-and-ai/technology/developers-tools/gemini-decisions-api/
-- https://blog.google/innovation-and-ai/technology/developers-tools/introducing-gemini-omni-1-2-flash/
+- https://developers.googleblog.com/bringing-google-antigravity-to-your-eclipse-ide/
 
-Official GitHub pages, fetched:
-- https://github.com/googleapis/python-genai/releases
-- https://github.com/googleapis/js-genai/releases
-- https://github.com/google/adk-python/releases
-- https://github.com/google-gemini/gemini-cli/releases
-
-Secondary, unverified:
-- https://9to5google.com/2026/12/01/google-antigravity-argon-flash/
-- https://releasebot.io/updates/google/antigravity
-- https://github.com/BerriAI/litellm/pull/41201
-- OpenRouter and apidog listings
+Secondary, unverified: radarultra.com, ai-tldr.dev, techtimes.com, models.litellm.ai, datastudios.org, maximem.ai, GitHub issue BerriAI/litellm#37314, and discuss.ai.google.dev.
